@@ -1,4 +1,4 @@
-import type { Booking, DisplayState, Instant, OccupancyEvent, Presence, SpaceId } from './types';
+import { type Booking, type DisplayState, type Instant, type OccupancyEvent, type Presence, type SpaceId } from './types';
 
 /**
  * OC-01..03: apply an occupancy event to the current presence of a space.
@@ -13,7 +13,10 @@ export function applyOccupancyEvent(
 
 /** D5: an active booking covers `now` when start <= now < end. */
 export function bookingCovers(booking: Booking, now: Instant): boolean {
-  throw new Error('not implemented');
+  // OC-02
+  //   the booking covers `now` when now is at or after its start
+  //   AND strictly before its end            (half-open interval, D5)
+  return booking.start <= now && now < booking.end;
 }
 
 export interface DisplayStateInput {
@@ -24,6 +27,9 @@ export interface DisplayStateInput {
 }
 
 /** OC-02, OC-04, OC-05: derive the floor-plan state. Priority: offline > occupied > booked > free. */
-export function displayState({ presence }: DisplayStateInput): DisplayState {
-  return presence?.occupied ? 'occupied' : 'free';
+export function displayState({ presence, bookings, now }: DisplayStateInput): DisplayState {
+  // 'offline' (OC-04) and cancelled bookings / other spaces (OC-05) come later.
+  if (presence?.occupied) return 'occupied';
+  if (bookings.some((booking) => bookingCovers(booking, now))) return 'booked';
+  return 'free';
 }
