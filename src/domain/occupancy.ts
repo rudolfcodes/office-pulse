@@ -5,10 +5,10 @@ import type { Booking, DisplayState, Instant, OccupancyEvent, Presence, SpaceId 
  * Returns the SAME object when the event is ignored (at <= lastEventAt).
  */
 export function applyOccupancyEvent(
-  current: Presence | undefined,
+  _current: Presence | undefined,
   event: OccupancyEvent,
 ): Presence {
-  throw new Error('not implemented');
+  return { occupied: event.occupied, lastEventAt: event.at };
 }
 
 /** D5: an active booking covers `now` when start <= now < end. */
@@ -24,6 +24,6 @@ export interface DisplayStateInput {
 }
 
 /** OC-02, OC-04, OC-05: derive the floor-plan state. Priority: offline > occupied > booked > free. */
-export function displayState(input: DisplayStateInput): DisplayState {
-  throw new Error('not implemented');
+export function displayState({ presence }: DisplayStateInput): DisplayState {
+  return presence?.occupied ? 'occupied' : 'free';
 }
