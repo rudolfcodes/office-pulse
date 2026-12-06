@@ -5,9 +5,19 @@ import { type Booking, type DisplayState, type Instant, type OccupancyEvent, typ
  * Returns the SAME object when the event is ignored (at <= lastEventAt).
  */
 export function applyOccupancyEvent(
-  _current: Presence | undefined,
+  current: Presence | undefined,
   event: OccupancyEvent,
 ): Presence {
+  // OC-03 pseudo code:
+  //   rename `_current` back to `current`: you need it now
+  //   if there is a current presence
+  //     AND the event is not newer than its lastEventAt   (older OR the same time)
+  if (current && event.at <= current.lastEventAt) {
+    //       → return `current` itself — the SAME object, not a copy
+    return current
+  }
+  //         (the OC-03 tests check this with toBe, i.e. "is it the same object?")
+  //   otherwise → the new presence from the event         (what OC-01 already does)
   return { occupied: event.occupied, lastEventAt: event.at };
 }
 
