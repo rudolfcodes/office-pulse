@@ -29,7 +29,7 @@ export interface DisplayStateInput {
 /** OC-02, OC-04, OC-05: derive the floor-plan state. Priority: offline > occupied > booked > free. */
 export function displayState({ presence, bookings, now }: DisplayStateInput): DisplayState {
   if (!presence || now - presence.lastEventAt >= (MINUTE_MS * 10)) return 'offline';
-  if (presence?.occupied) return 'occupied';
+  if (presence.occupied) return 'occupied';
   if (bookings.some((booking) => bookingCovers(booking, now))) return 'booked';
   return 'free';
 }
