@@ -1,4 +1,4 @@
-import { MINUTE_MS, type Booking, type DisplayState, type Instant, type OccupancyEvent, type Presence, type SpaceId } from './types';
+import { OFFLINE_AFTER_MS, type Booking, type DisplayState, type Instant, type OccupancyEvent, type Presence, type SpaceId } from './types';
 
 /**
  * OC-01..03: apply an occupancy event to the current presence of a space.
@@ -28,7 +28,7 @@ export interface DisplayStateInput {
 
 /** OC-02, OC-04, OC-05: derive the floor-plan state. Priority: offline > occupied > booked > free. */
 export function displayState({ presence, bookings, now }: DisplayStateInput): DisplayState {
-  if (!presence || now - presence.lastEventAt >= (MINUTE_MS * 10)) return 'offline';
+  if (!presence || now - presence.lastEventAt >= (OFFLINE_AFTER_MS)) return 'offline';
   if (presence.occupied) return 'occupied';
   if (bookings.some((booking) => bookingCovers(booking, now))) return 'booked';
   return 'free';
