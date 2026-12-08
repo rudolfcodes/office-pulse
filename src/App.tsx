@@ -19,6 +19,7 @@ export default function App({ sensorSource, clock }: AppProps) {
 
   // read the state out of the store, so React re-renders when it changes
   const presences = useStore(occupancyStore, (state) => state.presences);
+  const bookings = useStore(occupancyStore, (state) => state.bookings);
 
   useEffect(() => {
     const unsubscribe = sensorSource.subscribe(occupancyStore.getState().receive);
@@ -35,7 +36,7 @@ export default function App({ sensorSource, clock }: AppProps) {
   for (const space of spaces) {
     const result = fetchDisplayState({
       presence: presences.get(space.id),
-      bookings: [],
+      bookings,
       now,
       spaceId: space.id
     });
