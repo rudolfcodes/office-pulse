@@ -4,7 +4,7 @@ import type { DisplayState, Instant, SpaceId } from "./domain/types";
 import { createOccupancyStore } from "./store/occupancyStore";
 import { useStore } from "zustand";
 import { spaces } from "./data/spaces";
-import { displayState as fetchDisplayState } from "./domain/occupancy";
+import { displayState } from "./domain/occupancy";
 import { FloorPlan } from "./ui/FloorPlan";
 
 
@@ -34,7 +34,7 @@ export default function App({ sensorSource, clock }: AppProps) {
 
   // set display state per space
   for (const space of spaces) {
-    const result = fetchDisplayState({
+    const result = displayState({
       presence: presences.get(space.id),
       bookings,
       now,
