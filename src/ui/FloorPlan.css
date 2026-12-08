@@ -1,0 +1,92 @@
+.floor-plan {
+  --free: #2e9e5b;
+  --booked: #d99a00;
+  --occupied: #d64545;
+  --offline: #8a8f98;
+
+  display: grid;
+  gap: 1rem;
+  max-width: 72rem;
+}
+
+.floor-plan__grid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: 4.5rem repeat(8, minmax(0, 1fr)) minmax(0, 1.6fr);
+  grid-template-rows: repeat(3, 5rem);
+  gap: 0.5rem;
+}
+
+.floor-plan__zone {
+  align-self: center;
+  font-weight: 600;
+  opacity: 0.7;
+}
+
+.space {
+  --c: var(--offline);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 0.4rem 0.5rem;
+  border-radius: 0.5rem;
+  border: 2px solid var(--c);
+  background: color-mix(in srgb, var(--c) 18%, transparent);
+  font-size: 0.8rem;
+  transition: background-color 300ms, border-color 300ms;
+}
+
+.space[data-state='free'] { --c: var(--free); }
+.space[data-state='booked'] { --c: var(--booked); }
+.space[data-state='occupied'] { --c: var(--occupied); }
+.space[data-state='offline'] {
+  --c: var(--offline);
+  border-style: dashed;
+  background: repeating-linear-gradient(
+    45deg,
+    color-mix(in srgb, var(--c) 12%, transparent) 0 6px,
+    transparent 6px 12px
+  );
+}
+
+.space--room {
+  border-radius: 1rem;
+}
+
+.space__id {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.space__state {
+  opacity: 0.85;
+}
+
+.floor-plan__legend {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  gap: 1.25rem;
+  font-size: 0.85rem;
+}
+
+.floor-plan__legend li {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.floor-plan__legend .swatch {
+  width: 0.9rem;
+  height: 0.9rem;
+  border-radius: 0.2rem;
+  background: var(--c);
+}
+
+.floor-plan__legend [data-state='free'] { --c: var(--free); }
+.floor-plan__legend [data-state='booked'] { --c: var(--booked); }
+.floor-plan__legend [data-state='occupied'] { --c: var(--occupied); }
+.floor-plan__legend [data-state='offline'] { --c: var(--offline); }
