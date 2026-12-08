@@ -1,3 +1,4 @@
+import type { CSSProperties } from 'react';
 import type { DisplayState, Space, SpaceId } from '../domain/types';
 import './FloorPlan.css';
 
@@ -8,6 +9,9 @@ const STATE_LABEL: Record<DisplayState, string> = {
   booked: 'Booked',
   offline: 'Offline',
 };
+
+/** Grid position as CSS variables, so the stylesheet can rotate the map on small screens. */
+const cell = (row: number, col: number) => ({ '--row': row, '--col': col }) as CSSProperties;
 
 const LEGEND_ORDER: readonly DisplayState[] = ['free', 'booked', 'occupied', 'offline'];
 
@@ -25,7 +29,7 @@ export function FloorPlan({ spaces, states }: FloorPlanProps) {
     <section className="floor-plan" aria-label="Floor plan">
       <ol className="floor-plan__grid">
         {zones.map((zone, i) => (
-          <li key={`zone-${zone}`} className="floor-plan__zone" style={{ gridRow: i + 1, gridColumn: 1 }} aria-hidden="true">
+          <li key={`zone-${zone}`} className="floor-plan__zone" style={cell(i + 1, 1)} aria-hidden="true">
             Zone {zone}
           </li>
         ))}
@@ -37,7 +41,7 @@ export function FloorPlan({ spaces, states }: FloorPlanProps) {
               className={`space space--${space.kind}`}
               data-state={state}
               aria-label={`${space.id}: ${STATE_LABEL[state]}`}
-              style={{ gridRow: space.position.row, gridColumn: space.position.col + 1 }}
+              style={cell(space.position.row, space.position.col + 1)}
             >
               <span className="space__id">{space.id}</span>
               <span className="space__state">{STATE_LABEL[state]}</span>
