@@ -34,14 +34,14 @@ export default function App({ sensorSource, clock }: AppProps) {
 
   // set display state per space
   for (const space of spaces) {
-    const result = displayState({
+    const state = displayState({
       presence: presences.get(space.id),
       bookings,
       now,
       spaceId: space.id
     });
 
-    displayStates.set(space.id, result);
+    displayStates.set(space.id, state);
   };
 
   return (
