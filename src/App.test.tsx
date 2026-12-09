@@ -96,7 +96,7 @@ describe('OC-07 — the map follows the clock without new events', () => {
     // assert occupied is true
     expect(screen.getByLabelText('D-A.01: Occupied')).toBeInTheDocument();
     // advance timer by 10min
-    vi.advanceTimersByTime(10 * 60_000);
+    act(() => vi.advanceTimersByTime(10 * 60_000));
     // assert occupied is offline
     expect(screen.getByLabelText('D-A.01: Offline')).toBeInTheDocument();
   })
