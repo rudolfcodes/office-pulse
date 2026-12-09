@@ -83,22 +83,23 @@ describe('OC-06 — rejected input never reaches the store', () => {
 describe('OC-07 — the map follows the clock without new events', () => {
   // dont leave fake timers running
   afterEach(() => {
-    vi.useRealTimers()
+    vi.useRealTimers();
   })
   it('OC-07: a desk turns offline 10 min after its last event', () => {
-    // Arrange - fake timers & renderApp
-    vi.useFakeTimers()
-    vi.setSystemTime(NOW)
+    vi.useFakeTimers();
+    vi.setSystemTime(NOW);
     const fakeSource = renderApp(Date.now);
-    // Act - emit valid event
     act(() => fakeSource.emit({ ...valid, occupied: true, at: new Date(NOW).toISOString() }))
-    // Assert - occupied event at first, should show 'Offline' after 10min
-    // assert occupied is true
     expect(screen.getByLabelText('D-A.01: Occupied')).toBeInTheDocument();
-    // advance timer by 10min
     act(() => vi.advanceTimersByTime(10 * 60_000));
-    // assert occupied is offline
     expect(screen.getByLabelText('D-A.01: Offline')).toBeInTheDocument();
-  })
-
+  });
+  it('OC-07: fake timers should be removed after unmount', () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(NOW);
+    const { unmount } = render(<App sensorSource={createFakeSensorSource()} clock={Date.now} />);
+    expect(vi.getTimerCount()).toBe(1);
+    unmount();
+    expect(vi.getTimerCount()).toBe(0);
+  });
 })
