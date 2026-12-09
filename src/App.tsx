@@ -14,6 +14,7 @@ export interface AppProps {
 }
 
 export default function App({ sensorSource, clock }: AppProps) {
+  const [now, setNow] = useState(clock);
   // one store for the app
   const [occupancyStore] = useState(() => createOccupancyStore(clock));
 
@@ -22,14 +23,20 @@ export default function App({ sensorSource, clock }: AppProps) {
   const bookings = useStore(occupancyStore, (state) => state.bookings);
 
   useEffect(() => {
+    const intervalId = setInterval(() => {
+      setNow(clock());
+    }, 30_000);
+
+    return () => clearInterval(intervalId);
+  }, [setNow, clock]);
+
+  useEffect(() => {
     const unsubscribe = sensorSource.subscribe(occupancyStore.getState().receive);
 
-    // return an unsubscribe
     return unsubscribe;
   }, [sensorSource, occupancyStore]);
 
   // derive the display state of every space (D2: computed here, never stored)
-  const now = clock();
   const displayStates = new Map<SpaceId, DisplayState>();
 
   // set display state per space
