@@ -1,7 +1,8 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { render, screen, act } from '@testing-library/react';
 import App from './App';
 import { createFakeSensorSource } from './adapters/sensorSource';
+import type { Instant } from './domain/types';
 
 const NOW = Date.UTC(2026, 11, 7, 9, 0); // Mon 7 Dec 2026, 10:00 Amsterdam
 
@@ -14,9 +15,9 @@ const valid = {
 };
 
 // render app with fake source & fixed clock
-const renderApp = () => {
+const renderApp = (clock: () => Instant = () => NOW) => {
   const fakeSource = createFakeSensorSource();
-  render(<App sensorSource={fakeSource} clock={() => NOW} />);
+  render(<App sensorSource={fakeSource} clock={clock} />);
 
   return fakeSource;
 }
@@ -78,3 +79,26 @@ describe('OC-06 — rejected input never reaches the store', () => {
     expect(screen.getByLabelText('D-A.01: Occupied')).toBeInTheDocument();
   });
 });
+
+describe('OC-07 — the map follows the clock without new events', () => {
+  // dont leave fake timers running
+  afterEach(() => {
+    vi.useRealTimers()
+  })
+  it('OC-07: a desk turns offline 10 min after its last event', () => {
+    // Arrange - fake timers & renderApp
+    vi.useFakeTimers()
+    vi.setSystemTime(NOW)
+    const fakeSource = renderApp(Date.now);
+    // Act - emit valid event
+    act(() => fakeSource.emit({ ...valid, occupied: true, at: new Date(NOW).toISOString() }))
+    // Assert - occupied event at first, should show 'Offline' after 10min
+    // assert occupied is true
+    expect(screen.getByLabelText('D-A.01: Occupied')).toBeInTheDocument();
+    // advance timer by 10min
+    vi.advanceTimersByTime(10 * 60_000);
+    // assert occupied is offline
+    expect(screen.getByLabelText('D-A.01: Offline')).toBeInTheDocument();
+  })
+
+})
