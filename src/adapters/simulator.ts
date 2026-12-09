@@ -3,8 +3,14 @@ import type { Instant, Space } from "../domain/types";
 import { createFakeSensorSource, type FakeSensorSource } from "./sensorSource";
 
 export type SimulatorMode = 'manual' | 'auto';
+export interface SimulatorOptions {
+    readonly mode: SimulatorMode;
+    readonly spaces: readonly Space[];
+    readonly clock: () => Instant;
+    readonly seed: number;
+}
 
-export const createSimulator = (mode: SimulatorMode, spaces: readonly Space[], clock: () => Instant, seed: number): FakeSensorSource => {
+export const createSimulator = ({ mode, spaces, clock, seed }: SimulatorOptions): FakeSensorSource => {
     const source = createFakeSensorSource();
     // TODO: auto mode
     return source;
@@ -12,4 +18,4 @@ export const createSimulator = (mode: SimulatorMode, spaces: readonly Space[], c
 
 // helper that builds raw JSON from the space and occupied input data
 // sendAll loops over the spaces. stays in the adapter because its a side effect
-// createSimulator will need the spaces, clock for at, and seed.
+
