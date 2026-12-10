@@ -1,5 +1,7 @@
 # Office Pulse
 
+[![CI](https://github.com/rudolfcodes/office-pulse/actions/workflows/ci.yml/badge.svg)](https://github.com/rudolfcodes/office-pulse/actions/workflows/ci.yml)
+
 ![Floor plan updating live as sensor events arrive in manual mode](docs/demo.gif)
 
 A live office-occupancy floor plan: see at a glance which desks and meeting rooms are
