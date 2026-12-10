@@ -13,7 +13,7 @@ declare global {
 
 const searchParams = new URLSearchParams(window.location.search);
 const mode = searchParams.get('sim') === "manual" ? 'manual' : 'auto';
-const simulator = createSimulator(mode, spaces, Date.now, 42);
+const simulator = createSimulator({ mode, spaces, clock: Date.now, seed: 42 });
 
 if (mode === 'manual') {
   window.__simulator = simulator;
