@@ -1,5 +1,8 @@
-import type { Instant, Space, SpaceId } from "../domain/types";
+import { MINUTE_MS, type Instant, type Space, type SpaceId } from "../domain/types";
 import { createFakeSensorSource, type FakeSensorSource } from "./sensorSource";
+
+/** D7: every working sensor re-sends its state this often. */
+export const HEARTBEAT_MS = MINUTE_MS;
 
 export const DEAD_SENSOR_ID = 'D-C.08';
 
@@ -35,14 +38,31 @@ export const createSimulator = ({ mode, spaces, clock }: SimulatorOptions): Fake
         }
     }
 
+    // one heartbeat for all subscribers; runs only while someone listens
+    let heartbeat: ReturnType<typeof setInterval> | undefined;
+    let subscriberCount = 0;
+
     return {
         ...source,
         subscribe(callback) {
             const unsubscribe = source.subscribe(callback);
-            if (mode === 'auto') {
-                sendAll();
-            }
-            return unsubscribe;
+            if (mode !== 'auto') return unsubscribe;
+
+            subscriberCount++;
+            sendAll();
+            heartbeat ??= setInterval(sendAll, HEARTBEAT_MS);
+
+            let active = true;
+            return () => {
+                unsubscribe();
+                if (!active) return;
+                active = false;
+                subscriberCount--;
+                if (subscriberCount === 0) {
+                    clearInterval(heartbeat);
+                    heartbeat = undefined;
+                }
+            };
         }
     }
 }
