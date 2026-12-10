@@ -1,11 +1,11 @@
 import { MAX_FUTURE_SKEW_MS, type Instant, type SensorEvent, type Space, type SpaceId } from '../domain/types';
-import * as z from "zod";
+import * as z from 'zod';
 
 const SensorEventSchema = z.object({
   type: z.literal('occupancy'),
   spaceId: z.string(),
   occupied: z.boolean(),
-  at: z.iso.datetime({ offset: true })
+  at: z.iso.datetime({ offset: true }),
 });
 
 export interface ParseContext {
@@ -31,12 +31,12 @@ export function parseSensorEvent(raw: unknown, ctx: ParseContext): ParseResult {
   const { type, spaceId, occupied, at } = result.data;
   const atMs = Date.parse(at);
   if (!ctx.spaces.has(spaceId)) {
-    return { ok: false, reason: `Unknown space: ${spaceId}` }
+    return { ok: false, reason: `Unknown space: ${spaceId}` };
   }
   // return false when clock = broken
   if (atMs > ctx.now + MAX_FUTURE_SKEW_MS) {
-    return { ok: false, reason: 'More than 1 minute ahead' }
+    return { ok: false, reason: 'More than 1 minute ahead' };
   }
 
-  return { ok: true, event: { type, spaceId, occupied, at: atMs } }
+  return { ok: true, event: { type, spaceId, occupied, at: atMs } };
 }

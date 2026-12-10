@@ -9,7 +9,7 @@ export function applyOccupancyEvent(
   event: OccupancyEvent,
 ): Presence {
   if (current && event.at <= current.lastEventAt) {
-    return current
+    return current;
   }
   return { occupied: event.occupied, lastEventAt: event.at };
 }
@@ -30,8 +30,9 @@ export interface DisplayStateInput {
 export function displayState({ presence, bookings, now, spaceId }: DisplayStateInput): DisplayState {
   if (!presence || now - presence.lastEventAt >= OFFLINE_AFTER_MS) return 'offline';
   if (presence.occupied) return 'occupied';
-  const isBooked = bookings.some((booking) => booking.spaceId === spaceId && booking.status === 'active' && bookingCovers(booking, now)
-  )
+  const isBooked = bookings.some(
+    (booking) => booking.spaceId === spaceId && booking.status === 'active' && bookingCovers(booking, now),
+  );
 
   if (isBooked) return 'booked';
   return 'free';
