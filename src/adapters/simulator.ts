@@ -15,8 +15,10 @@ export const createSimulator = ({ mode, spaces, clock }: SimulatorOptions): Fake
     const source = createFakeSensorSource();
     // create a Map with one entry per space
     const sensorState = new Map<SpaceId, boolean>();
+    const workingSpaces = spaces.filter((space) => space.id !== DEAD_SENSOR_ID);
 
-    for (const space of spaces) {
+
+    for (const space of workingSpaces) {
         sensorState.set(space.id, false);
     }
 
@@ -28,7 +30,6 @@ export const createSimulator = ({ mode, spaces, clock }: SimulatorOptions): Fake
     });
 
     const sendAll = () => {
-        const workingSpaces = spaces.filter((space) => space.id !== DEAD_SENSOR_ID);
         for (const space of workingSpaces) {
             source.emit(toPayload(space.id, sensorState.get(space.id) ?? false))
         }
