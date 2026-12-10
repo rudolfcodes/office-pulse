@@ -1,4 +1,3 @@
-// probably have to add a mode to that(e.g. mode: 'manual' | 'auto') and set it to manual for now
 import type { Instant, Space, SpaceId } from "../domain/types";
 import { createFakeSensorSource, type FakeSensorSource } from "./sensorSource";
 
