@@ -6,12 +6,13 @@ export interface SensorSource {
   subscribe(callback: (raw: unknown) => void): () => void;
 }
 
-/** Test double: tests call `emit` to push a raw payload to every subscriber (OC-08). */
-export interface FakeSensorSource extends SensorSource {
+/** A SensorSource you can also push into: `emit` sends a raw payload to every subscriber. */
+export interface EmittingSensorSource extends SensorSource {
   emit(raw: unknown): void;
 }
 
-export function createFakeSensorSource(): FakeSensorSource {
+/** Test double (OC-08): tests call `emit` themselves. Also the base of the simulator. */
+export function createFakeSensorSource(): EmittingSensorSource {
   const listeners = new Set<(raw: unknown) => void>();
   return {
     subscribe(callback) {

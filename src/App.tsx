@@ -1,11 +1,11 @@
-import { useEffect, useState } from "react";
-import type { SensorSource } from "./adapters/sensorSource";
-import type { DisplayState, Instant, SpaceId } from "./domain/types";
-import { createOccupancyStore } from "./store/occupancyStore";
-import { useStore } from "zustand";
-import { spaces } from "./data/spaces";
-import { displayState } from "./domain/occupancy";
-import { FloorPlan } from "./ui/FloorPlan";
+import { useEffect, useState } from 'react';
+import type { SensorSource } from './adapters/sensorSource';
+import { DISPLAY_REFRESH_MS, type DisplayState, type Instant, type SpaceId } from './domain/types';
+import { createOccupancyStore } from './store/occupancyStore';
+import { useStore } from 'zustand';
+import { spaces } from './data/spaces';
+import { displayState } from './domain/occupancy';
+import { FloorPlan } from './ui/FloorPlan';
 
 
 export interface AppProps {
@@ -25,7 +25,7 @@ export default function App({ sensorSource, clock }: AppProps) {
   useEffect(() => {
     const intervalId = setInterval(() => {
       setNow(clock());
-    }, 30_000);
+    }, DISPLAY_REFRESH_MS);
 
     return () => clearInterval(intervalId);
   }, [setNow, clock]);
