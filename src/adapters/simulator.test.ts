@@ -26,4 +26,48 @@ describe('D7 — simulator auto mode', () => {
         expect(receivedIds).toEqual(expectedIds);
         unsubscribe();
     });
+
+    it('D7: re-sends every working space every 60 s (heartbeat)', () => {
+        // Arrange - subscribe, then forget the initial send
+        const simulator = createSimulator({ mode: 'auto', spaces, clock: () => NOW, seed: 42 });
+        const received: unknown[] = [];
+        const unsubscribe = simulator.subscribe((raw) => {
+            received.push(raw);
+        });
+        received.length = 0;
+
+        // Act & Assert - nothing before the minute is up, one full round per minute
+        vi.advanceTimersByTime(60_000 - 1);
+        expect(received).toHaveLength(0);
+
+        vi.advanceTimersByTime(1);
+        expect(received).toHaveLength(26);
+
+        vi.advanceTimersByTime(60_000);
+        expect(received).toHaveLength(52);
+        unsubscribe();
+    });
+
+    it('D7: stops the heartbeat once the last subscriber unsubscribes', () => {
+        // Arrange - StrictMode-like: subscribe, unsubscribe, subscribe again
+        const simulator = createSimulator({ mode: 'auto', spaces, clock: () => NOW, seed: 42 });
+        const received: unknown[] = [];
+        const listener = (raw: unknown) => {
+            received.push(raw);
+        };
+        simulator.subscribe(listener)();
+        const unsubscribe = simulator.subscribe(listener);
+        received.length = 0;
+
+        // Act & Assert - exactly one heartbeat running, not two
+        vi.advanceTimersByTime(60_000);
+        expect(received).toHaveLength(26);
+
+        // Act & Assert - nothing after the last unsubscribe
+        unsubscribe();
+        received.length = 0;
+        vi.advanceTimersByTime(5 * 60_000);
+        expect(received).toHaveLength(0);
+        expect(vi.getTimerCount()).toBe(0);
+    });
 });
