@@ -54,6 +54,9 @@ export interface Booking extends Slot {
 /** Derived state for the floor plan. Never stored. Priority: offline > occupied > booked > free. */
 export type DisplayState = 'free' | 'occupied' | 'booked' | 'offline';
 
-export const MINUTE_MS = 60_000;
+export const SECOND_MS = 1_000;
+export const MINUTE_MS = 60 * SECOND_MS;
+/** D6: the UI recomputes display states this often, with or without new events. */
+export const DISPLAY_REFRESH_MS = 30 * SECOND_MS;
 export const OFFLINE_AFTER_MS = 10 * MINUTE_MS;
 export const MAX_FUTURE_SKEW_MS = 1 * MINUTE_MS;

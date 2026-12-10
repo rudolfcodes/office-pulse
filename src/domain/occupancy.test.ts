@@ -105,6 +105,18 @@ describe('OC-05 — display state priority (offline > occupied > booked > free)'
     expect(stateAt(presence(false), T0, [booking({ spaceId: 'D-A.02' })])).toBe('free');
   });
 
+
+  it('bookings that each fail a different check do not add up to booked', () => {
+    expect(stateAt(presence(false), T0, [booking({ id: 'b1', status: 'cancelled' }),
+    booking({ id: 'b2', spaceId: 'D-A.02' }),])).toBe('free');
+  });
+
+  it('finds the valid booking among bookings that do not count', () => {
+    expect(stateAt(presence(false), T0, [booking({ id: 'b1', spaceId: 'D-A.02' }),
+    booking({ id: 'b2', status: 'cancelled' }),
+    booking({ id: 'b3' }),])).toBe('booked');
+  });
+
   it('a booking that ends exactly now does not count (half-open, D5)', () => {
     expect(stateAt(presence(false), T0, [booking({ end: T0 })])).toBe('free');
   });
