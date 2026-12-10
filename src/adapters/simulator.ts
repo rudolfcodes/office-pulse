@@ -1,6 +1,8 @@
 import type { Instant, Space, SpaceId } from "../domain/types";
 import { createFakeSensorSource, type FakeSensorSource } from "./sensorSource";
 
+export const DEAD_SENSOR_ID = 'D-C.08';
+
 export type SimulatorMode = 'manual' | 'auto';
 export interface SimulatorOptions {
     readonly mode: SimulatorMode;
@@ -26,7 +28,7 @@ export const createSimulator = ({ mode, spaces, clock }: SimulatorOptions): Fake
     });
 
     const sendAll = () => {
-        const workingSpaces = spaces.filter((space) => space.id !== 'D-C.08');
+        const workingSpaces = spaces.filter((space) => space.id !== DEAD_SENSOR_ID);
         for (const space of workingSpaces) {
             source.emit(toPayload(space.id, sensorState.get(space.id) ?? false))
         }

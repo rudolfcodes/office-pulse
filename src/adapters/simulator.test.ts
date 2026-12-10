@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
-import { createSimulator } from "./simulator";
+import { createSimulator, DEAD_SENSOR_ID } from "./simulator";
 import { spaces } from "../data/spaces";
 import type { SpaceId } from "../domain/types";
 
@@ -24,7 +24,7 @@ describe('D7 — simulator auto mode', () => {
             .sort();
 
         const expectedIds = spaces.map((space) => space.id)
-            .filter((id) => id !== 'D-C.08')
+            .filter((id) => id !== DEAD_SENSOR_ID)
             .sort();
         expect(receivedIds).toEqual(expectedIds);
         unsubscribe();
