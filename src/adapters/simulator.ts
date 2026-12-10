@@ -1,5 +1,5 @@
 // probably have to add a mode to that(e.g. mode: 'manual' | 'auto') and set it to manual for now
-import type { Instant, Space } from "../domain/types";
+import type { Instant, Space, SpaceId } from "../domain/types";
 import { createFakeSensorSource, type FakeSensorSource } from "./sensorSource";
 
 export type SimulatorMode = 'manual' | 'auto';
@@ -10,12 +10,37 @@ export interface SimulatorOptions {
     readonly seed: number;
 }
 
-export const createSimulator = ({ mode, spaces, clock, seed }: SimulatorOptions): FakeSensorSource => {
+export const createSimulator = ({ mode, spaces, clock }: SimulatorOptions): FakeSensorSource => {
     const source = createFakeSensorSource();
-    // TODO: auto mode
-    return source;
+    // create a Map with one entry per space
+    const sensorState = new Map<SpaceId, boolean>();
+
+    for (const space of spaces) {
+        sensorState.set(space.id, false);
+    }
+
+    const toPayload = (spaceId: SpaceId, occupied: boolean) => ({
+        type: 'occupancy',
+        spaceId,
+        occupied,
+        at: new Date(clock()).toISOString()
+    });
+
+    const sendAll = () => {
+        const workingSpaces = spaces.filter((space) => space.id !== 'D-C.08');
+        for (const space of workingSpaces) {
+            source.emit(toPayload(space.id, sensorState.get(space.id) ?? false))
+        }
+    }
+
+    return {
+        ...source,
+        subscribe(callback) {
+            const unsubscribe = source.subscribe(callback);
+            if (mode === 'auto') {
+                sendAll();
+            }
+            return unsubscribe;
+        }
+    }
 }
-
-// helper that builds raw JSON from the space and occupied input data
-// sendAll loops over the spaces. stays in the adapter because its a side effect
-
