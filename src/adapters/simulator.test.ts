@@ -10,15 +10,12 @@ describe('D7 — simulator auto mode', () => {
     afterEach(() => vi.useRealTimers());
 
     it('D7: on subscribe, sends every space once except the dead sensor D-C.08', () => {
-        // Arrange
         const simulator = createSimulator({ mode: 'auto', spaces: spaces, clock: () => NOW, seed: 42 });
-        // a callback to collect what simulator receives
+        // what test receives from simulator
         const received: unknown[] = [];
-        // Act
         const unsubscribe = simulator.subscribe((raw) => {
             received.push(raw);
         });
-        // Assert
         expect(received).toHaveLength(26);
         const receivedIds = received.map((raw) => (raw as { spaceId: SpaceId }).spaceId)
             .sort();
